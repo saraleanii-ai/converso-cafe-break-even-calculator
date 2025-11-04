@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Converso Break Even Calculator</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+    :root {
+      --coffee-dark: #4b2e05;     /* diepbruin espresso */
+      --coffee-medium: #8b5e34;   /* karamel / latte */
+      --coffee-light: #d7b899;    /* lichte karamel */
+      --cream: #f6efe7;           /* zachte roomkleur achtergrond */
+      --accent: #c89f6c;          /* warme goudbruine toets */
+      --error: #b33a3a;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--cream);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background-color: #fffdf9;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(75, 46, 5, 0.15);
+      padding: 40px 50px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      transition: transform 0.3s ease;
+      border: 1px solid #e8d7c3;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+    }
+
+    h1 {
+      font-size: 1.9em;
+      color: var(--coffee-dark);
+      margin-bottom: 25px;
+      line-height: 1.3;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin: 12px 0 6px;
+      font-weight: 500;
+      color: var(--coffee-dark);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1em;
+      border: 1px solid #d9c5ac;
+      border-radius: 10px;
+      background-color: #fffaf4;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--coffee-medium);
+      box-shadow: 0 0 5px rgba(139, 94, 52, 0.4);
+    }
+
+    button {
+      margin-top: 25px;
+      background-color: var(--coffee-medium);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1.05em;
+      width: 100%;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background-color: var(--coffee-dark);
+      transform: scale(1.02);
+    }
+
+    .resultaat {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 12px;
+      background-color: #fff8ef;
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .resultaat.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .resultaat p {
+      margin: 10px 0;
+      font-size: 1.1em;
+      color: var(--coffee-dark);
+    }
+
+    .quote {
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #8b5e3c;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .error {
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 30px 25px;
+      }
+
+      h1 {
+        font-size: 1.6em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Café Converso<br>Break Even Calculator</h1>
+
+    <label for="vasteKosten">Vaste kosten (€):</label>
+    <input type="number" id="vasteKosten" placeholder="Bijv. 1500">
+
+    <label for="variabeleKost">Variabele kost per drankje (€):</label>
+    <input type="number" id="variabeleKost" placeholder="Bijv. 1.20" step="0.01">
+
+    <label for="verkoopPrijs">Verkoopprijs per drankje (€):</label>
+    <input type="number" id="verkoopPrijs" placeholder="Bijv. 3.50" step="0.01">
+
+    <button onclick="berekenBreakEven()">Berekenen</button>
+
+    <div id="resultaat" class="resultaat"></div>
+
+    <p class="quote">Elke espresso telt, blijf brouwen tot je winst maakt ☕️</p>
+  </div>
+
+  <script>
+    function berekenBreakEven() {
+      const vasteKosten = parseFloat(document.getElementById('vasteKosten').value);
+      const variabeleKost = parseFloat(document.getElementById('variabeleKost').value);
+      const verkoopPrijs = parseFloat(document.getElementById('verkoopPrijs').value);
+      const resultaatDiv = document.getElementById('resultaat');
+
+      resultaatDiv.classList.remove('visible');
+
+      if (isNaN(vasteKosten) || isNaN(variabeleKost) || isNaN(verkoopPrijs)) {
+        resultaatDiv.innerHTML = "<p class='error'>Gelieve alle velden correct in te vullen.</p>";
+        resultaatDiv.classList.add('visible');
+        return;
+      }
+
+      if (verkoopPrijs <= variabeleKost) {
+        resultaatDiv.innerHTML = "<p class='error'>De verkoopprijs moet hoger zijn dan de variabele kost per drankje.</p>";
+        resultaatDiv.classList.add('visible');
+        return;
+      }
+
+      const contributie = verkoopPrijs - variabeleKost;
+      const drankjes = Math.ceil(vasteKosten / contributie);
+      const omzet = drankjes * verkoopPrijs;
+
+      resultaatDiv.innerHTML = `
+        <p><strong>Break-even aantal drankjes:</strong> ${drankjes.toLocaleString('nl-BE')}</p>
+        <p><strong>Omzet bij break-even:</strong> € ${omzet.toFixed(2)}</p>
+      `;
+      resultaatDiv.classList.add('visible');
+    }
+  </script>
+</body>
+</html>
